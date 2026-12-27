@@ -29,4 +29,4 @@ uninstall:
 	rm $(INSTLOC)/$(BIN)
 
 $(BUILDLOC)/$(BIN): $(SOURCES)
-	go build $(LDFLAGS) -o $(BUILDLOC)/$(BIN)
+	go build $(LDFLAGS) -o $(BUILDLOC)/$(BIN) ./cmd/statiko
