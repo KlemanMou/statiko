@@ -7,6 +7,7 @@ import (
 	"flag"
 	"fmt"
 	"html/template"
+	"io"
 	"os"
 	"path"
 	"path/filepath"
@@ -50,13 +51,37 @@ func die(format string, a ...any) {
 }
 
 func copyFile(srcName, dstName string) error {
-	data, err := os.ReadFile(srcName)
+	srcFile, err := os.Open(srcName)
 	if err != nil {
-		return fmt.Errorf("reading file %q for copy: %w", srcName, err)
+		return fmt.Errorf("opening file %q for copy: %w", srcName, err)
 	}
-	if err := os.WriteFile(dstName, data, 0666); err != nil {
-		return fmt.Errorf("writing file %q for copy: %w", dstName, err)
+	defer srcFile.Close()
+
+	dstFile, err := os.Create(dstName)
+	if err != nil {
+		return fmt.Errorf("creating file %q for copy: %w", srcName, err)
 	}
+	defer dstFile.Close()
+
+	buffer := make([]byte, 1048576)
+
+	for {
+		n, err := srcFile.Read(buffer)
+		if err == io.EOF {
+			break
+		}
+		if n == 0 {
+			break
+		}
+		if err != nil {
+			return fmt.Errorf("reading file %q for copy: %w", srcName, err)
+		}
+
+		if _, err := dstFile.Write(buffer[:n]); err != nil {
+			return fmt.Errorf("writing file %q for copy: %w", dstName, err)
+		}
+	}
+
 	return nil
 }
 
