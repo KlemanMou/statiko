@@ -139,15 +139,15 @@ type post struct {
 // childLiterals concatenates the literals under a given node into a single
 // string.
 func childLiterals(node ast.Node) string {
-	var lit string
+	var litBuilder strings.Builder
 	for _, child := range node.GetChildren() {
 		if leafNode := child.AsLeaf(); leafNode != nil {
-			lit += string(leafNode.Literal)
+			litBuilder.Write(leafNode.Literal)
 		} else {
-			lit += childLiterals(child)
+			litBuilder.WriteString(childLiterals(child))
 		}
 	}
-	return lit
+	return litBuilder.String()
 }
 
 func parsePost(mdsource []byte) post {
