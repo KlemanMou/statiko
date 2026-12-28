@@ -429,6 +429,10 @@ func main() {
 	var printver bool
 	flag.BoolVar(&printver, "version", false, "print version number")
 	flag.Parse()
+	if len(os.Args) != 1 {
+		flag.Usage()
+		die("")
+	}
 	if printver {
 		printversion()
 		return
